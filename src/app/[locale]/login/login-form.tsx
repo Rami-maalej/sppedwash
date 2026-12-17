@@ -5,11 +5,12 @@ import { loginAction, type LoginState } from "./actions";
 
 const initial: LoginState = { ok: false, message: "" };
 
-export function LoginForm({ locale }: { locale: "fr" | "ar" }) {
+export function LoginForm({ locale, next }: { locale: "fr" | "ar"; next?: string }) {
   const [state, action, pending] = useActionState(loginAction, initial);
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="locale" value={locale} />
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       <div>
         <label className="block text-sm font-medium text-black" htmlFor="phone">{locale === "ar" ? "رقم الهاتف" : "Numéro de téléphone"}</label>
         <input id="phone" name="phone" required pattern="^\+216\d{8}$" placeholder="+21626337185" dir="ltr" className="mt-2 w-full border border-black/20 px-4 py-3 text-sm outline-none focus:border-blue-700" />

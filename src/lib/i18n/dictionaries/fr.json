@@ -8,7 +8,9 @@
     "hours": "Horaires",
     "contact": "Contact",
     "book": "Réserver",
-    "language": "Langue"
+    "language": "Langue",
+    "process": "Comment ça marche",
+    "loyalty": "Fidélité"
   },
   "hero": {
     "eyebrow": "Détailing automobile",
@@ -61,11 +63,15 @@
     "callCta": "Appeler"
   },
   "footer": {
-    "rights": "Tous droits réservés."
+    "rights": "Tous droits réservés.",
+    "tagline": "Lavage automobile soigné, sans compromis.",
+    "quickLinks": "Liens rapides",
+    "contact": "Contact",
+    "hours": "Horaires"
   },
   "login": {
     "title": "Connexion",
-    "subtitle": "Entrez votre numéro pour recevoir un code par SMS.",
+    "subtitle": "Entrez votre numéro pour accéder à votre carte de fidélité.",
     "phoneLabel": "Numéro de téléphone",
     "sendCode": "Recevoir le code",
     "codeLabel": "Code reçu par SMS",
@@ -100,5 +106,44 @@
     "notFound": "Client introuvable.",
     "bookings": "Réservations",
     "noBookings": "Aucune réservation aujourd'hui."
+  },
+  "stats": {
+    "loyaltyValue": "6e offerte",
+    "loyaltyLabel": "5 lavages payés",
+    "hoursValue": "9h – 19h",
+    "hoursLabel": "Ouvert",
+    "locationValue": "Sfax",
+    "locationLabel": "Nous trouver",
+    "bookingValue": "En ligne",
+    "bookingLabel": "Réservation instantanée"
+  },
+  "process": {
+    "eyebrow": "Simple et rapide",
+    "title": "Comment ça marche",
+    "subtitle": "Trois étapes, zéro attente.",
+    "bookService": "Réserver ce service",
+    "steps": {
+      "book": {
+        "title": "Réservez",
+        "desc": "Choisissez votre service et l'horaire qui vous convient. Votre numéro est enregistré une seule fois."
+      },
+      "wash": {
+        "title": "On s'occupe de tout",
+        "desc": "Présentez-vous à l'heure. Notre équipe lave votre voiture avec soin et produits professionnels."
+      },
+      "reward": {
+        "title": "Gagnez une gratuite",
+        "desc": "Chaque lavage payé compte. Au 6e lavage, c'est offert."
+      }
+    }
+  },
+  "loyalty": {
+    "eyebrow": "Carte fidélité",
+    "title": "5 lavages payés.\nLe 6e est offert.",
+    "subtitle": "Votre carte est dans votre espace client, mise à jour automatiquement à chaque passage.",
+    "cta": "Voir ma carte",
+    "loginCta": "Créer ma carte",
+    "free": "OFFERT",
+    "paid": "lavages payés"
   }
 }

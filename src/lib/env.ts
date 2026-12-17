@@ -33,9 +33,10 @@ export function getServerEnv(): ServerEnv {
   return parsed.data;
 }
 
-export function getSmsConfig(env: ServerEnv = getServerEnv()) {
+export function getSmsConfig() {
+  const env = process.env;
   return {
-    provider: env.SMS_PROVIDER,
+    provider: env.SMS_PROVIDER === "android_gateway" ? ("android_gateway" as const) : ("console" as const),
     url: env.SMS_GATE_URL ?? env.SMS_GATEWAY_URL,
     username: env.SMS_GATE_USERNAME ?? env.SMS_GATEWAY_USERNAME,
     password: env.SMS_GATE_PASSWORD ?? env.SMS_GATEWAY_PASSWORD,

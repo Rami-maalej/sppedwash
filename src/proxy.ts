@@ -19,6 +19,13 @@ async function refreshSupabaseSession(request: NextRequest, response: NextRespon
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return;
 
+  // Customers use the local signed cookie login (no Supabase auth session).
+  // Skip the auth network call unless a Supabase auth cookie is actually present.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+  if (!hasAuthCookie) return;
+
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() {

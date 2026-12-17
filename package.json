@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:rls": "vitest run --config vitest.integration.config.ts"
+    "test:rls": "vitest run --config vitest.integration.config.ts",
+    "qr": "node scripts/generate-qr.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

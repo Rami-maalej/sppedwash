@@ -1,6 +1,6 @@
 # SpeedWash
 
-Mobile-first car wash web app (Tunisia) — Next.js (App Router) + Supabase. FR/AR (RTL), phone OTP login, online booking, staff QR scan, loyalty (5 paid → 6th free), SMS via Android gateway.
+Mobile-first car wash web app (Tunisia) — Next.js (App Router) + Supabase. FR/AR (RTL), phone login (signed cookie), QR scan adds a wash automatically, online booking, staff QR scan, loyalty (5 paid → 6th free), SMS via Android gateway.
 
 ## Stack
 - Next.js 16 (App Router), TypeScript strict, Tailwind
@@ -42,14 +42,23 @@ See `.env.example`. Never expose `SUPABASE_SERVICE_ROLE_KEY` or SMS credentials 
 - Enable Supabase automated backups (Pro) or schedule `pg_dump` of the database.
 - Keep migrations in git (source of truth for schema).
 
+## Vercel deployment
+1. Import the GitHub repo in Vercel (framework: Next.js).
+2. Add all environment variables from `.env.example` in Project Settings → Environment Variables (Production, Preview, Development):
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+   - SMS provider variables if you want real SMS (`SMS_PROVIDER=android_gateway`, etc.)
+3. Deploy. The build itself no longer requires env vars (pages that need them are dynamic), so missing vars will not break the build.
+4. After deploy, set `NEXT_PUBLIC_SITE_URL` / pass your domain to the QR generator:
+   `npm run qr -- https://<your-domain>` → updates `public/qr-shop.png` (points to `/scan`).
+
 ## Roles & key routes
-- Customer: `/fr/login`, `/fr/book`, `/fr/dashboard`
+- Customer: `/fr/login`, `/fr/book`, `/fr/dashboard`, `/fr/scan` (QR scan records a wash)
 - Staff: `/fr/admin/staff` (scan/search, start/finish wash, live bookings)
 - Admin: `/fr/admin/dashboard` (services/hours/bays/staff, stats, SMS log, CSV export)
 
 ## Scripts
 - `npm run dev` / `npm run build` / `npm run start`
-- `npm run lint` / `npm run typecheck`
+- `npm run lint` / `npm run typecheck` / `npm run qr -- <base-url>`
 - `npm run test` (unit) / `npm run test:e2e`
 
 ## Staff guide

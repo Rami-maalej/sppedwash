@@ -11,15 +11,17 @@ async function DashboardContent({ locale }: { locale: "fr" | "ar" }) {
   const { profile } = await requireUser(locale);
   const admin = createAdminClient();
 
-  const { data: card } = await admin.from("customer_cards").select("paid_washes_in_cycle").eq("customer_id", profile?.id ?? "").maybeSingle();
+  const [{ data: card }, { data: bookings }] = await Promise.all([
+    admin.from("customer_cards").select("paid_washes_in_cycle").eq("customer_id", profile?.id ?? "").maybeSingle(),
+    admin
+      .from("bookings")
+      .select("id,starts_at,status,services(name_fr,name_ar)")
+      .eq("customer_id", profile?.id ?? "")
+      .in("status", ["pending", "confirmed", "in_progress"])
+      .order("starts_at", { ascending: true })
+      .limit(5),
+  ]);
   const count = card?.paid_washes_in_cycle ?? 0;
-  const { data: bookings } = await admin
-    .from("bookings")
-    .select("id,starts_at,status,services(name_fr,name_ar)")
-    .eq("customer_id", profile?.id ?? "")
-    .in("status", ["pending", "confirmed", "in_progress"])
-    .order("starts_at", { ascending: true })
-    .limit(5);
 
   const t = {
     loyalty: locale === "ar" ? "بطاقة الولاء" : "Carte fidélité",
@@ -64,6 +66,11 @@ async function DashboardContent({ locale }: { locale: "fr" | "ar" }) {
         <Link href={`/${locale}/book`} className="inline-flex min-h-11 items-center justify-center bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800">
           {t.book}
         </Link>
+        {profile?.role === "admin" || profile?.role === "staff" ? (
+          <Link href={profile.role === "admin" ? `/${locale}/admin` : `/${locale}/admin/staff`} className="inline-flex min-h-11 items-center justify-center border border-blue-700 px-5 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50">
+            {profile.role === "admin" ? dict.dashboard.adminLink : dict.dashboard.staffLink}
+          </Link>
+        ) : null}
         <form action={logoutAction}>
           <input type="hidden" name="locale" value={locale} />
           <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center border border-black/20 px-5 py-3 text-sm font-semibold text-black hover:border-blue-700 hover:text-blue-700">

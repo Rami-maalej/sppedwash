@@ -5,25 +5,34 @@ import { hasLocale } from "@/lib/i18n/dictionaries";
 import { requireRole } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { updateServiceAction, updateSettingsAction, setStaffRoleAction, resendSmsAction } from "./actions";
+import { AdminNav } from "@/components/admin-nav";
 
 async function DashboardContent({ locale }: { locale: "fr" | "ar" }) {
   await requireRole(locale, ["admin"]);
   const admin = createAdminClient();
 
-  const { data: services } = await admin.from("services").select("id,name_fr,name_ar,price_tnd,duration_min,active").order("price_tnd");
-  const { data: settings } = await admin.from("shop_settings").select("opening_hours,closed_days,wash_bays").eq("id", 1).maybeSingle();
-  const { data: sms } = await admin.from("sms_messages").select("id,type,status,body,error,created_at,attempts").order("created_at", { ascending: false }).limit(30);
-  const { data: staff } = await admin.from("profiles").select("id,full_name,phone,role").in("role", ["staff", "admin"]).order("role");
-
   const since = new Date(); since.setDate(since.getDate() - 30);
-  const { data: washes } = await admin.from("washes").select("id,is_free,created_at,voided_at,customer_id,service_id").gte("created_at", since.toISOString());
+  const [
+    { data: services },
+    { data: settings },
+    { data: sms },
+    { data: staff },
+    { data: washes },
+    { data: servicePrices },
+  ] = await Promise.all([
+    admin.from("services").select("id,name_fr,name_ar,price_tnd,duration_min,active").order("price_tnd"),
+    admin.from("shop_settings").select("opening_hours,closed_days,wash_bays").eq("id", 1).maybeSingle(),
+    admin.from("sms_messages").select("id,type,status,body,error,created_at,attempts").order("created_at", { ascending: false }).limit(30),
+    admin.from("profiles").select("id,full_name,phone,role").in("role", ["staff", "admin"]).order("role"),
+    admin.from("washes").select("id,is_free,created_at,voided_at,customer_id,service_id").gte("created_at", since.toISOString()),
+    admin.from("services").select("id,price_tnd"),
+  ]);
   const validWashes = (washes ?? []).filter((w) => !w.voided_at);
   const washesByDay = new Map<string, number>();
   for (const w of validWashes) {
     const day = w.created_at.slice(0, 10);
     washesByDay.set(day, (washesByDay.get(day) ?? 0) + 1);
   }
-  const { data: servicePrices } = await admin.from("services").select("id,price_tnd");
   const priceById = new Map((servicePrices ?? []).map((s) => [s.id, Number(s.price_tnd)]));
   const revenue = validWashes.filter((w) => !w.is_free).reduce((sum, w) => sum + (priceById.get(w.service_id) ?? 0), 0);
   const freeWashes = validWashes.filter((w) => w.is_free).length;
@@ -35,6 +44,7 @@ async function DashboardContent({ locale }: { locale: "fr" | "ar" }) {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <p className="text-xs font-semibold uppercase tracking-[0.24em] text-neutral-600">SpeedWash</p>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight text-black">Admin dashboard</h1>
+      <AdminNav locale={locale} active="dashboard" />
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-none border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">Washes (30d)</div><div className="mt-2 text-2xl font-semibold">{validWashes.length}</div></div>

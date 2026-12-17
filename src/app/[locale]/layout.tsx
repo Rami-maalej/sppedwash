@@ -58,7 +58,7 @@ export default async function LocaleLayout({
         <div className="min-h-screen bg-white text-black">
           <SiteHeader locale={locale} dict={dict} />
           <main>{children}</main>
-          <SiteFooter dict={dict} />
+          <SiteFooter dict={dict} locale={locale} />
         </div>
       </body>
     </html>

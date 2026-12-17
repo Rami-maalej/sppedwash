@@ -9,6 +9,7 @@ const schema = z.object({
   locale: z.enum(["fr", "ar"]),
   phone: z.string().regex(/^\+216\d{8}$/),
   name: z.string().max(60).optional().default(""),
+  next: z.string().optional(),
 });
 
 export type LoginState = { ok: boolean; message: string };
@@ -19,6 +20,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     locale,
     phone: String(formData.get("phone") ?? "").trim(),
     name: String(formData.get("name") ?? "").trim(),
+    next: String(formData.get("next") ?? "").trim() || undefined,
   });
   if (!parsed.success) {
     return { ok: false, message: locale === "ar" ? "رقم غير صالح (+216XXXXXXXX)" : "Numéro invalide (+216XXXXXXXX)" };
@@ -46,5 +48,13 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   }
 
   await setCustomerCookie(customerId!);
-  redirect(`/${parsed.data.locale}/dashboard`);
+  const nextRaw = parsed.data.next;
+  const next =
+    nextRaw &&
+    nextRaw.startsWith(`/${parsed.data.locale}/`) &&
+    !nextRaw.includes("//") &&
+    !nextRaw.includes("\\")
+      ? nextRaw
+      : `/${parsed.data.locale}/dashboard`;
+  redirect(next);
 }
