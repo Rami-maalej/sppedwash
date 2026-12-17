@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SpeedWash
 
-## Getting Started
+Mobile-first car wash web app (Tunisia) — Next.js (App Router) + Supabase. FR/AR (RTL), phone OTP login, online booking, staff QR scan, loyalty (5 paid → 6th free), SMS via Android gateway.
 
-First, run the development server:
+## Stack
+- Next.js 16 (App Router), TypeScript strict, Tailwind
+- Supabase: Postgres/Auth/RLS/Realtime
+- SMS: [SMS Gateway for Android](https://sms-gate.app) (real SIM), cloud mode
+- Zod, Vitest, Playwright
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Local setup
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill values.
+3. `npm run dev` → http://localhost:3000
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment
+See `.env.example`. Never expose `SUPABASE_SERVICE_ROLE_KEY` or SMS credentials to the browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `SMS_PROVIDER=console` (default) logs SMS to server console (no real SMS).
+- `SMS_PROVIDER=android_gateway` + `SMS_GATE_URL/USERNAME/PASSWORD` sends real SMS.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Supabase setup
+1. Create a Supabase project.
+2. Apply migrations in order from `supabase/migrations/` (SQL Editor): schema → RLS → seed → service_role_bypass → phase3_sms → phase4_auth → phase6_wash → phase7_booking.
+3. Auth → Providers: enable **Phone**. Configure the Send SMS Hook (HTTP) to `https://<your-domain>/api/auth/send-sms` and set `SEND_SMS_HOOK_SECRET`.
+4. Database → Replication: ensure `bookings` is in the realtime publication (migration also attempts this).
+5. Create first admin: sign up by phone, then `update public.profiles set role='admin' where phone='+216XXXXXXXX';`
 
-## Learn More
+## Android SMS gateway phone setup
+1. Install “SMS Gateway for Android” on a dedicated Android phone with a SIM.
+2. Use cloud server mode; create credentials.
+3. Set `SMS_PROVIDER=android_gateway`, `SMS_GATE_URL=https://api.sms-gate.app/3rdparty/v1/messages`, username/password (and optional device id).
+4. Configure webhook to `https://<your-domain>/api/sms/webhook` (events `sms:delivered`, `sms:failed`) and set `SMS_GATE_WEBHOOK_SECRET`.
+5. Test from `/fr/admin/sms` (admin login required; or `SMS_ALLOW_UNAUTHED_TEST=true` in dev only).
 
-To learn more about Next.js, take a look at the following resources:
+## If the phone is offline
+- SMS are queued/logged as `pending/failed`; **washes and bookings are never cancelled** because of SMS.
+- Check `/fr/admin/dashboard` SMS log and use **Resend** once the phone is back online.
+- Verify the gateway phone has power, signal, SIM credit, and the app running.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Backups
+- Enable Supabase automated backups (Pro) or schedule `pg_dump` of the database.
+- Keep migrations in git (source of truth for schema).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Roles & key routes
+- Customer: `/fr/login`, `/fr/book`, `/fr/dashboard`
+- Staff: `/fr/admin/staff` (scan/search, start/finish wash, live bookings)
+- Admin: `/fr/admin/dashboard` (services/hours/bays/staff, stats, SMS log, CSV export)
 
-## Deploy on Vercel
+## Scripts
+- `npm run dev` / `npm run build` / `npm run start`
+- `npm run lint` / `npm run typecheck`
+- `npm run test` (unit) / `npm run test:e2e`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Staff guide
+See `docs/staff-guide-fr.md` and `docs/staff-guide-ar.md`.

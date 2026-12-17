@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "title": "Lavage auto premium",
+    "description": "Lavage automobile soigné à Tunis. Réservez votre créneau en ligne."
+  },
+  "nav": {
+    "services": "Services",
+    "hours": "Horaires",
+    "contact": "Contact",
+    "book": "Réserver",
+    "language": "Langue"
+  },
+  "hero": {
+    "eyebrow": "Détailing automobile",
+    "title": "Une voiture propre, sans compromis.",
+    "subtitle": "Un soin minutieux, des produits professionnels, un résultat visible dès la première visite.",
+    "cta": "Réserver",
+    "secondaryCta": "Voir les services"
+  },
+  "services": {
+    "eyebrow": "Nos formules",
+    "title": "Services et tarifs",
+    "subtitle": "Des formules claires, un prix annoncé avant de commencer.",
+    "currency": "TND",
+    "from": "À partir de",
+    "items": {
+      "exterior": {
+        "name": "Lavage extérieur",
+        "description": "Prélavage, mousse active, rinçage haute pression et séchage microfibre."
+      },
+      "interior": {
+        "name": "Lavage intérieur",
+        "description": "Aspiration complète, surfaces, vitres et finitions soignées."
+      },
+      "complete": {
+        "name": "Formule complète",
+        "description": "Extérieur et intérieur pour une remise en état complète."
+      },
+      "detailing": {
+        "name": "Détailing premium",
+        "description": "Nettoyage en profondeur, plastiques, cuir et finitions haut de gamme."
+      }
+    }
+  },
+  "hours": {
+    "eyebrow": "Horaires",
+    "title": "Passez nous voir",
+    "subtitle": "Nous vous accueillons aux horaires suivants.",
+    "openLabel": "Ouvert"
+  },
+  "contact": {
+    "eyebrow": "Nous trouver",
+    "title": "L'atelier",
+    "addressLabel": "Adresse",
+    "phoneLabel": "Téléphone",
+    "mapCta": "Ouvrir dans Google Maps"
+  },
+  "booking": {
+    "title": "Réservation",
+    "subtitle": "La réservation en ligne arrive bientôt. Appelez-nous pour réserver votre créneau.",
+    "callCta": "Appeler"
+  },
+  "footer": {
+    "rights": "Tous droits réservés."
+  },
+  "login": {
+    "title": "Connexion",
+    "subtitle": "Entrez votre numéro pour recevoir un code par SMS.",
+    "phoneLabel": "Numéro de téléphone",
+    "sendCode": "Recevoir le code",
+    "codeLabel": "Code reçu par SMS",
+    "verify": "Se connecter",
+    "sent": "Code envoyé. Vérifiez vos SMS.",
+    "devHint": "Mode dev: le code SMS apparaît dans les logs serveur (ConsoleSms).",
+    "invalidPhone": "Numéro invalide. Format: +216XXXXXXXX",
+    "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "genericError": "Une erreur est survenue. Réessayez."
+  },
+  "dashboard": {
+    "title": "Mon espace",
+    "welcome": "Bienvenue",
+    "phone": "Téléphone",
+    "role": "Compte",
+    "logout": "Se déconnecter",
+    "adminLink": "Espace admin",
+    "staffLink": "Espace staff"
+  },
+  "staff": {
+    "title": "Espace staff",
+    "searchPlaceholder": "Rechercher par téléphone ou plaque",
+    "search": "Rechercher",
+    "customer": "Client",
+    "count": "Paiements en cours",
+    "today": "Aujourd'hui",
+    "start": "Démarrer le lavage",
+    "finished": "Terminer",
+    "void": "Annuler",
+    "noResult": "Aucun client trouvé.",
+    "found": "Client trouvé",
+    "notFound": "Client introuvable.",
+    "bookings": "Réservations",
+    "noBookings": "Aucune réservation aujourd'hui."
+  }
+}

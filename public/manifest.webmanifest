@@ -1,0 +1,12 @@
+{
+  "name": "SpeedWash",
+  "short_name": "SpeedWash",
+  "description": "Lavage auto — réservation et fidélité",
+  "start_url": "/fr",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
