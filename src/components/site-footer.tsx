@@ -24,9 +24,9 @@ export function SiteFooter({ dict, locale = "fr" }: Props) {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-300">{dict.footer.quickLinks}</p>
           <ul className="mt-4 space-y-2 text-sm text-neutral-300">
-            <li><a href="#services" className="transition-colors hover:text-white">{dict.nav.services}</a></li>
-            <li><a href="#process" className="transition-colors hover:text-white">{dict.nav.process}</a></li>
-            <li><a href="#hours" className="transition-colors hover:text-white">{dict.nav.hours}</a></li>
+            <li><Link href={`/${locale}#services`} className="transition-colors hover:text-white">{dict.nav.services}</Link></li>
+            <li><Link href={`/${locale}#process`} className="transition-colors hover:text-white">{dict.nav.process}</Link></li>
+            <li><Link href={`/${locale}#hours`} className="transition-colors hover:text-white">{dict.nav.hours}</Link></li>
             <li><Link href={`/${locale}/book`} className="transition-colors hover:text-white">{dict.nav.book}</Link></li>
             <li><Link href={`/${locale}/login`} className="transition-colors hover:text-white">{locale === "ar" ? "حسابي" : "Mon compte"}</Link></li>
           </ul>

@@ -150,7 +150,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* SERVICES */}
-      <section id="services" className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
+      <section id="services" className="scroll-mt-20 mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-700">{dict.services.eyebrow}</p>
@@ -215,7 +215,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* PROCESS */}
-      <section id="process" className="border-y border-black/15 bg-[#f4f7fd]">
+      <section id="process" className="scroll-mt-20 border-y border-black/15 bg-[#f4f7fd]">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-700">{dict.process.eyebrow}</p>
@@ -236,7 +236,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* LOYALTY */}
-      <section id="loyalty" className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
+      <section id="loyalty" className="scroll-mt-20 mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
         <div className="grid gap-10 border border-black bg-black px-6 py-10 text-white sm:px-10 sm:py-14 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">{dict.loyalty.eyebrow}</p>
@@ -271,7 +271,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* HOURS / LOCATION */}
-      <section id="hours" className="border-y border-black/15 bg-white">
+      <section id="hours" className="scroll-mt-20 border-y border-black/15 bg-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-700">{dict.hours.eyebrow}</p>
@@ -323,7 +323,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* CONTACT CTA */}
-      <section id="contact" className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
+      <section id="contact" className="scroll-mt-20 mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
         <div className="grid gap-8 border border-black/15 bg-black px-6 py-10 text-white sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">{dict.contact.eyebrow}</p>

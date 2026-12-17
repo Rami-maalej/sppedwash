@@ -42,10 +42,10 @@ export function SiteHeader({ locale, dict }: Props) {
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm text-neutral-700 md:flex" aria-label="Primary">
-          <a href="#services" className="border-b border-transparent py-1 transition-colors hover:border-blue-700 hover:text-blue-700">{dict.nav.services}</a>
-          <a href="#process" className="border-b border-transparent py-1 transition-colors hover:border-blue-700 hover:text-blue-700">{dict.nav.process}</a>
-          <a href="#hours" className="border-b border-transparent py-1 transition-colors hover:border-blue-700 hover:text-blue-700">{dict.nav.hours}</a>
-          <a href="#contact" className="border-b border-transparent py-1 transition-colors hover:border-blue-700 hover:text-blue-700">{dict.nav.contact}</a>
+          <Link href={`/${locale}#services`} className="border-b border-transparent py-1 transition-colors hover:border-blue-700 hover:text-blue-700">{dict.nav.services}</Link>
+          <Link href={`/${locale}#process`} className="border-b border-transparent py-1 transition-colors hover:border-blue-700 hover:text-blue-700">{dict.nav.process}</Link>
+          <Link href={`/${locale}#hours`} className="border-b border-transparent py-1 transition-colors hover:border-blue-700 hover:text-blue-700">{dict.nav.hours}</Link>
+          <Link href={`/${locale}#contact`} className="border-b border-transparent py-1 transition-colors hover:border-blue-700 hover:text-blue-700">{dict.nav.contact}</Link>
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -61,6 +61,17 @@ export function SiteHeader({ locale, dict }: Props) {
           </Link>
         </div>
       </div>
+
+      {/* Mobile navigation */}
+      <nav
+        className="flex items-center gap-5 overflow-x-auto border-t border-black/10 px-5 py-2.5 text-xs font-medium text-neutral-700 md:hidden"
+        aria-label="Mobile"
+      >
+        <Link href={`/${locale}#services`} className="shrink-0 transition-colors hover:text-blue-700">{dict.nav.services}</Link>
+        <Link href={`/${locale}#process`} className="shrink-0 transition-colors hover:text-blue-700">{dict.nav.process}</Link>
+        <Link href={`/${locale}#hours`} className="shrink-0 transition-colors hover:text-blue-700">{dict.nav.hours}</Link>
+        <Link href={`/${locale}#contact`} className="shrink-0 transition-colors hover:text-blue-700">{dict.nav.contact}</Link>
+      </nav>
     </header>
   );
 }
