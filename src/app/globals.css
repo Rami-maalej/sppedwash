@@ -68,6 +68,16 @@ a, button, input, select {
   background: linear-gradient(180deg, #ffffff 0%, #eff6ff 45%, #dbeafe 100%);
   pointer-events: none;
 }
+.hero-water::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+  background-size: clamp(64px, 8vw, 112px) 100%;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 75%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 75%);
+  pointer-events: none;
+}
 .water-layer {
   position: absolute;
   left: -5%;

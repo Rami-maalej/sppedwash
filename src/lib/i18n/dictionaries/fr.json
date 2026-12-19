@@ -42,7 +42,8 @@
         "name": "Détailing premium",
         "description": "Nettoyage en profondeur, plastiques, cuir et finitions haut de gamme."
       }
-    }
+    },
+    "popular": "La plus demandée"
   },
   "hours": {
     "eyebrow": "Horaires",

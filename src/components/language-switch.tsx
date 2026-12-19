@@ -22,7 +22,7 @@ export function LanguageSwitch({ locale, label }: Props) {
   };
 
   return (
-    <div className="flex items-center gap-1 rounded-none border border-black/15 bg-white p-1" aria-label={label}>
+    <div className="flex items-center gap-1 border border-white/20 p-0.5" aria-label={label}>
       {siteConfig.locales.map((target) => {
         const active = target === locale;
         return (
@@ -30,7 +30,7 @@ export function LanguageSwitch({ locale, label }: Props) {
             key={target}
             href={buildHref(target)}
             className={`inline-flex min-h-9 min-w-10 items-center justify-center rounded-none px-2 text-xs font-medium transition ${
-              active ? "bg-black text-white" : "text-neutral-700 hover:text-foreground"
+              active ? "bg-white text-black" : "text-neutral-300 hover:text-white"
             }`}
             aria-current={active ? "true" : undefined}
           >

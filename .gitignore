@@ -44,3 +44,6 @@ next-env.d.ts
 /xtool
 /test-results/
 /playwright-report/
+
+# local browser test artifacts
+.playwright-mcp/
