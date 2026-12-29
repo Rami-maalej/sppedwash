@@ -1,11 +1,40 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowRight, Phone } from "@/components/icons";
+import { siteConfig } from "@/config/site";
+
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+  const pathname = usePathname() || "";
+  const isAr = pathname.startsWith("/ar");
+
   return (
-    <div className="mx-auto max-w-md px-4 py-16 text-center">
-      <h1 className="text-2xl font-semibold text-black">Something went wrong / Une erreur est survenue</h1>
-      <p className="mt-3 text-sm text-neutral-700">Please try again.</p>
-      <button onClick={reset} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-none bg-black px-5 py-3 text-sm font-semibold text-white">Retry</button>
-    </div>
+    <section className="hero-surface">
+      <div className="shell flex min-h-[60vh] max-w-xl flex-col items-start justify-center py-16">
+        <p className="eyebrow text-accent">SpeedWash</p>
+        <h1 className="mt-4 font-display text-4xl uppercase leading-[0.98] text-ink sm:text-5xl">
+          {isAr ? "حدث خطأ غير متوقع" : "Un imprévu est survenu"}
+        </h1>
+        <p className="mt-4 text-[15px] leading-7 text-muted">
+          {isAr
+            ? "حاول مرة أخرى بعد قليل. إذا استمرت المشكلة اتصل بنا مباشرة."
+            : "Réessayez dans un instant. Si le problème persiste, appelez-nous directement."}
+        </p>
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          <button type="button" onClick={reset} className="btn btn-primary">
+            {isAr ? "إعادة المحاولة" : "Réessayer"}
+          </button>
+          <a href={`tel:${siteConfig.phone}`} className="btn btn-outline">
+            <Phone size={17} />
+            {isAr ? "اتصل بالورشة" : "Appeler l'atelier"}
+          </a>
+          <Link href={isAr ? "/ar" : "/fr"} className="btn btn-outline">
+            {isAr ? "العودة إلى الرئيسية" : "Retour à l'accueil"}
+            <ArrowRight size={17} />
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

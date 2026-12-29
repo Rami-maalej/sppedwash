@@ -2,6 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { getDictionary, hasLocale } from "@/lib/i18n/dictionaries";
+import { ArrowRight, Calendar, Check, Clock, MapPin, Phone, Sparkle, WhatsApp } from "@/components/icons";
+import { HeroVisual } from "@/components/ui/hero-visual";
+import { BeforeAfter } from "@/components/ui/before-after";
+import { HoursPanel, LiveStatus } from "@/components/live-hours";
+import { Reveal } from "@/components/ui/reveal";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -11,7 +16,6 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
   const dict = await getDictionary(locale);
-  const arrow = <span aria-hidden="true" className="inline-block rtl:rotate-180">&rarr;</span>;
 
   const steps = [
     { key: "book", num: "01", ...dict.process.steps.book },
@@ -19,396 +23,365 @@ export default async function HomePage({ params }: Props) {
     { key: "reward", num: "03", ...dict.process.steps.reward },
   ];
 
+  const whatsappHref = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(dict.contact.whatsappPrefill)}`;
+  const statusLabels = {
+    open: dict.common.open,
+    closed: dict.common.closed,
+    until: dict.common.until,
+    opensAt: dict.common.opensAt,
+    loading: dict.common.loading,
+    days: {
+      monday: dict.hours.monday,
+      tuesday: dict.hours.tuesday,
+      wednesday: dict.hours.wednesday,
+      thursday: dict.hours.thursday,
+      friday: dict.hours.friday,
+      saturday: dict.hours.saturday,
+      sunday: dict.hours.sunday,
+    },
+  };
+
   return (
     <>
       {/* HERO */}
-      <section className="hero-water border-b-2 border-black">
-        <div className="water-layer water-layer--back" aria-hidden="true">
-          <svg viewBox="0 0 1440 220" preserveAspectRatio="none"><path fill="#bfdbfe" d="M0,120 C120,160 240,200 360,180 C480,160 600,80 720,90 C840,100 960,180 1080,190 C1200,200 1320,150 1440,130 L1440,220 L0,220 Z"/></svg>
-        </div>
-        <div className="water-layer water-layer--mid" aria-hidden="true">
-          <svg viewBox="0 0 1440 220" preserveAspectRatio="none"><path fill="#60a5fa" d="M0,140 C100,110 220,70 360,90 C500,110 620,170 760,160 C900,150 1020,90 1160,80 C1280,72 1380,100 1440,120 L1440,220 L0,220 Z"/></svg>
-        </div>
-        <div className="water-layer water-layer--front" aria-hidden="true">
-          <svg viewBox="0 0 1440 220" preserveAspectRatio="none"><path fill="#1d4ed8" d="M0,150 C140,180 260,200 400,185 C540,170 660,120 800,125 C940,130 1080,175 1200,180 C1320,185 1400,165 1440,155 L1440,220 L0,220 Z"/></svg>
-        </div>
-        <span className="foam foam--1" aria-hidden="true"></span>
-        <span className="foam foam--2" aria-hidden="true"></span>
-        <span className="foam foam--3" aria-hidden="true"></span>
-        <span className="foam foam--4" aria-hidden="true"></span>
-        <span className="foam foam--5" aria-hidden="true"></span>
-        <span className="foam foam--6" aria-hidden="true"></span>
-
-        <div className="relative z-10 mx-auto grid min-h-[calc(100svh-112px)] max-w-7xl items-center gap-12 px-5 py-14 sm:px-6 sm:py-20 md:min-h-[calc(100svh-73px)] lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 lg:py-24">
-          <div>
-            <p className="inline-flex items-center gap-2 bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white">
-              <span className="h-1.5 w-1.5 bg-white" aria-hidden="true"></span>
-              {dict.hero.eyebrow}
-            </p>
-
-            <h1 className="mt-7 max-w-[15ch] text-[2.85rem] font-bold leading-[0.97] tracking-[-0.045em] text-black sm:text-6xl lg:text-7xl xl:text-[5.1rem]">
+      <section className="hero-surface relative overflow-hidden">
+        <div className="shell relative grid gap-10 pb-14 pt-8 sm:pt-10 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:gap-14 lg:pb-20 lg:pt-14">
+          <div className="max-w-2xl">
+            <p className="eyebrow text-accent">{dict.hero.eyebrow}</p>
+            <h1 className="mt-5 font-display text-[clamp(2.5rem,8.2vw,4.9rem)] uppercase leading-[0.95] tracking-[-0.015em] text-ink">
               {dict.hero.title}
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-neutral-700 sm:text-lg">
+            <p className="mt-5 max-w-lg text-[15px] leading-7 text-muted sm:text-base">
               {dict.hero.subtitle}
             </p>
 
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href={`/${locale}/book`}
-                className="inline-flex min-h-14 items-center justify-center gap-2 bg-blue-700 px-8 text-sm font-semibold text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              >
+            <div className="mt-5">
+              <LiveStatus labels={statusLabels} />
+            </div>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Link href={`/${locale}/book`} className="btn btn-primary">
+                <Calendar size={18} />
                 {dict.hero.cta}
-                {arrow}
               </Link>
-              <Link
-                href={`/${locale}#services`}
-                className="inline-flex min-h-14 items-center justify-center border-2 border-black bg-white/70 px-8 text-sm font-semibold text-black transition-colors hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              >
+              <Link href={`/${locale}#services`} className="btn btn-outline">
                 {dict.hero.secondaryCta}
+                <ArrowRight size={17} />
               </Link>
             </div>
 
-            <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 border-t border-black/15 pt-6 text-sm font-medium text-neutral-700">
-              {[dict.stats.loyaltyLabel, dict.stats.bookingLabel, dict.stats.hoursValue].map((item) => (
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-line pt-5 text-[13px] font-semibold text-ink/80">
+              {[dict.hero.factBooking, dict.hero.factLoyalty, dict.hero.factCity].map((item) => (
                 <li key={item} className="inline-flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center bg-blue-700 text-[11px] font-bold text-white" aria-hidden="true">&#10003;</span>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-accent-soft text-accent">
+                    <Check size={13} />
+                  </span>
                   {item}
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Practical info ticket */}
-          <aside className="border-2 border-black bg-black text-white shadow-[6px_6px_0_0_#1d4ed8] sm:shadow-[10px_10px_0_0_#1d4ed8]">
-            <div className="flex items-center justify-between gap-4 border-b border-white/15 px-6 py-5">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-blue-700 text-xs font-bold text-white" aria-hidden="true">SW</span>
-                <div>
-                  <p className="text-sm font-bold uppercase tracking-[0.12em]">{siteConfig.name}</p>
-                  <p className="mt-0.5 text-xs text-neutral-400">{siteConfig.address}</p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1.5 border border-white/20 px-2.5 py-1 text-xs font-medium text-neutral-200">
-                <span className="h-1.5 w-1.5 bg-blue-400" aria-hidden="true"></span>
-                {dict.hours.openLabel}
-              </span>
-            </div>
-
-            <dl className="divide-y divide-white/15 px-6 text-sm">
-              <div className="flex items-start justify-between gap-6 py-4">
-                <dt className="text-xs font-medium text-neutral-400">{dict.contact.addressLabel}</dt>
-                <dd className="text-end font-medium text-white">{siteConfig.address}</dd>
-              </div>
-              <div className="flex items-start justify-between gap-6 py-4">
-                <dt className="text-xs font-medium text-neutral-400">{dict.footer.hours}</dt>
-                <dd className="font-medium tabular-nums text-white" dir="ltr">{siteConfig.hours}</dd>
-              </div>
-              <div className="flex items-start justify-between gap-6 py-4">
-                <dt className="text-xs font-medium text-neutral-400">{dict.contact.phoneLabel}</dt>
-                <dd>
-                  <a
-                    href={`tel:${siteConfig.phone}`}
-                    className="font-medium text-white underline decoration-blue-500 underline-offset-4 transition-colors hover:text-blue-300"
-                    dir="ltr"
-                  >
-                    {siteConfig.phone}
-                  </a>
-                </dd>
-              </div>
-            </dl>
-
-            <div className="m-6 mt-2 flex items-center justify-between gap-4 bg-blue-700 px-5 py-4">
-              <div>
-                <p className="text-xs font-medium text-blue-100">{dict.loyalty.eyebrow}</p>
-                <p className="mt-0.5 text-base font-bold">{dict.stats.loyaltyValue}</p>
-              </div>
-              <Link
-                href={`/${locale}/login`}
-                className="shrink-0 border border-white/40 px-4 py-2 text-xs font-semibold transition-colors hover:border-white hover:bg-white hover:text-blue-700"
-              >
-                {dict.loyalty.loginCta}
-              </Link>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      {/* STATS */}
-      <section className="bg-blue-700 text-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 border-s border-t border-white/25 lg:grid-cols-4">
-          {[
-            { v: dict.stats.loyaltyValue, l: dict.stats.loyaltyLabel },
-            { v: dict.stats.hoursValue, l: dict.stats.hoursLabel },
-            { v: dict.stats.locationValue, l: dict.stats.locationLabel },
-            { v: dict.stats.bookingValue, l: dict.stats.bookingLabel },
-          ].map((item) => (
-            <div key={item.l} className="border-b border-e border-white/25 px-5 py-6 sm:px-7 sm:py-8">
-              <p className="text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">{item.v}</p>
-              <p className="mt-1 text-xs font-medium text-blue-100 sm:text-sm">{item.l}</p>
-            </div>
-          ))}
+          <HeroVisual caption={dict.hero.visualCaption} />
         </div>
       </section>
 
       {/* SERVICES */}
-      <section id="services" className="scroll-mt-24 bg-black text-white">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+      <section id="services" className="scroll-mt-20 border-t border-line bg-white">
+        <div className="shell section-pad">
+          <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-blue-400">{dict.services.eyebrow}</p>
-              <h2 className="mt-3 text-4xl font-bold tracking-[-0.035em] sm:text-5xl lg:text-6xl">
+              <p className="eyebrow text-accent">{dict.services.eyebrow}</p>
+              <h2 className="mt-4 font-display text-4xl uppercase leading-[0.98] text-ink sm:text-5xl">
                 {dict.services.title}
               </h2>
-              <p className="mt-4 max-w-xl text-base leading-8 text-neutral-400">
-                {dict.services.subtitle}
-              </p>
+              <p className="mt-4 max-w-xl text-[15px] leading-7 text-muted">{dict.services.subtitle}</p>
             </div>
-            <Link
-              href={`/${locale}/book`}
-              className="inline-flex min-h-13 w-fit items-center justify-center gap-2 bg-white px-6 text-sm font-semibold text-black transition-colors hover:bg-blue-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {dict.nav.book}
-              {arrow}
+            <Link href={`/${locale}/book`} className="btn btn-outline hidden shrink-0 sm:inline-flex">
+              {dict.common.reserve}
+              <ArrowRight size={17} />
             </Link>
-          </div>
+          </Reveal>
 
-          <div className="mt-14 border-t-2 border-white">
+          <Reveal delay={80} className="mt-10 border-t border-ink/20 sm:mt-12">
             {siteConfig.services.map((service) => {
               const item = dict.services.items[service.id];
               const highlight = service.id === "complete";
               return (
                 <article
                   key={service.id}
-                  className={`grid gap-6 border-b border-white/20 py-8 transition-colors sm:py-9 md:grid-cols-[1fr_auto] md:items-center md:gap-10 ${
-                    highlight ? "bg-blue-700 px-5 sm:px-8" : "hover:bg-white/[0.05]"
+                  className={`group grid gap-4 border-b border-line py-6 transition-colors sm:py-7 md:grid-cols-[1fr_auto] md:items-center md:gap-10 ${
+                    highlight ? "bg-accent-soft/60 px-4 sm:px-6" : ""
                   }`}
                 >
                   <div className="flex items-start gap-4">
                     <span
-                      className={`mt-2 h-3 w-3 shrink-0 ${highlight ? "bg-white" : "bg-blue-500"}`}
+                      className={`mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full ${
+                        highlight ? "bg-accent" : "bg-ink/25"
+                      }`}
                       aria-hidden="true"
-                    ></span>
+                    />
                     <div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="text-xl font-bold tracking-[-0.02em] text-ink sm:text-2xl">
                           {item.name}
                         </h3>
                         {highlight ? (
-                          <span className="bg-white px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                          <span className="rounded-[3px] bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
                             {dict.services.popular}
                           </span>
                         ) : null}
                       </div>
-                      <p
-                        className={`mt-2 max-w-2xl text-sm leading-7 sm:text-base ${
-                          highlight ? "text-blue-50" : "text-neutral-400"
-                        }`}
-                      >
-                        {item.description}
+                      <p className="mt-1.5 max-w-xl text-sm leading-6 text-muted">{item.description}</p>
+                      <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-ink/70">
+                        <Clock size={14} className="text-accent" />
+                        {dict.services.duration} :{" "}
+                        <span className="tnum" dir="ltr">
+                          {service.durationMin} {dict.services.min}
+                        </span>
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-6 ps-7 md:justify-end md:ps-0">
-                    <div className="text-start md:text-end">
-                      <p className={`text-xs font-medium ${highlight ? "text-blue-100" : "text-neutral-500"}`}>
-                        {dict.services.from}
-                      </p>
-                      <p className="mt-0.5 whitespace-nowrap text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
-                        <span dir="ltr">{service.priceTnd}</span>
-                        <span className={`ms-1.5 text-sm font-semibold ${highlight ? "text-blue-100" : "text-neutral-400"}`}>
-                          {dict.services.currency}
-                        </span>
-                      </p>
-                    </div>
+                  <div className="flex items-center justify-between gap-5 ps-6 md:justify-end md:ps-0">
+                    <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                      <span dir="ltr" className="tnum">
+                        {service.priceTnd} {dict.services.currency}
+                      </span>
+                    </p>
                     <Link
-                      href={`/${locale}/book`}
-                      aria-label={`${dict.process.bookService} — ${item.name}`}
-                      className={`inline-flex h-12 w-12 shrink-0 items-center justify-center border text-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                      href={`/${locale}/book?service=${service.id}`}
+                      aria-label={`${dict.services.bookAria} — ${item.name}`}
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-ui border transition-colors ${
                         highlight
-                          ? "border-white bg-white text-blue-700 hover:border-black hover:bg-black hover:text-white"
-                          : "border-white/30 text-white hover:border-blue-500 hover:bg-blue-600"
+                          ? "border-accent bg-accent text-white hover:bg-ink hover:border-ink"
+                          : "border-ink/20 text-ink hover:border-accent hover:bg-accent hover:text-white"
                       }`}
                     >
-                      {arrow}
+                      <ArrowRight size={18} />
                     </Link>
                   </div>
                 </article>
               );
             })}
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* PROCESS */}
-      <section id="process" className="scroll-mt-24 border-b-2 border-black bg-[#eef4ff]">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
-          <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-blue-700">{dict.process.eyebrow}</p>
-            <h2 className="mt-3 text-4xl font-bold tracking-[-0.035em] text-black sm:text-5xl">
+      <section id="process" className="scroll-mt-20 border-t border-line bg-paper">
+        <div className="shell section-pad">
+          <Reveal className="max-w-2xl">
+            <p className="eyebrow text-accent">{dict.process.eyebrow}</p>
+            <h2 className="mt-4 font-display text-4xl uppercase leading-[0.98] text-ink sm:text-5xl">
               {dict.process.title}
             </h2>
-            <p className="mt-4 text-base leading-8 text-neutral-700">{dict.process.subtitle}</p>
-          </div>
+            <p className="mt-4 text-[15px] leading-7 text-muted">{dict.process.subtitle}</p>
+          </Reveal>
 
-          <ol className="mt-14 grid border-t-2 border-black lg:grid-cols-3">
-            {steps.map((step) => (
-              <li
+          <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
+            <span
+              className="pointer-events-none absolute inset-x-0 top-6 hidden h-px bg-ink/15 md:block"
+              aria-hidden="true"
+            />
+            {steps.map((step, index) => (
+              <Reveal
                 key={step.key}
-                className="border-b border-black/15 py-8 lg:border-b-0 lg:border-e lg:px-8 lg:first:ps-0 lg:last:border-e-0 lg:last:pe-0"
+                as="li"
+                delay={index * 90}
+                className="relative md:pe-8"
               >
-                <span className="inline-flex h-12 w-12 items-center justify-center bg-black text-base font-bold tabular-nums text-white">
+                <span className="relative z-[1] inline-flex h-12 w-12 items-center justify-center rounded-ui border border-ink/15 bg-white text-sm font-extrabold tabular-nums text-accent shadow-[0_1px_0_rgba(10,10,11,0.06)]">
                   {step.num}
                 </span>
-                <h3 className="mt-6 text-2xl font-bold tracking-[-0.02em] text-black">{step.title}</h3>
-                <p className="mt-3 max-w-sm text-sm leading-7 text-neutral-700 sm:text-base">{step.desc}</p>
-              </li>
+                <h3 className="mt-5 text-xl font-bold tracking-[-0.02em] text-ink">{step.title}</h3>
+                <p className="mt-2 max-w-sm text-sm leading-7 text-muted">{step.desc}</p>
+              </Reveal>
             ))}
           </ol>
         </div>
       </section>
 
       {/* LOYALTY */}
-      <section id="loyalty" className="scroll-mt-24 bg-white">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div className="max-w-xl">
-            <p className="text-sm font-semibold text-blue-700">{dict.loyalty.eyebrow}</p>
-            <h2 className="mt-3 whitespace-pre-line text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-black sm:text-5xl lg:text-6xl">
+      <section id="loyalty" className="scroll-mt-20 border-t border-line bg-white">
+        <div className="shell section-pad grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
+          <Reveal className="max-w-xl">
+            <p className="eyebrow text-accent">{dict.loyalty.eyebrow}</p>
+            <h2 className="mt-4 whitespace-pre-line font-display text-4xl uppercase leading-[0.98] text-ink sm:text-5xl">
               {dict.loyalty.title}
             </h2>
-            <p className="mt-5 text-base leading-8 text-neutral-700">{dict.loyalty.subtitle}</p>
-            <Link
-              href={`/${locale}/login`}
-              className="mt-8 inline-flex min-h-14 items-center justify-center gap-2 bg-blue-700 px-7 text-sm font-semibold text-white transition-colors hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-            >
-              {dict.loyalty.loginCta}
-              {arrow}
-            </Link>
-          </div>
-
-          <div className="border-2 border-black bg-white p-6 shadow-[6px_6px_0_0_#000] sm:p-8 sm:shadow-[10px_10px_0_0_#000]">
-            <div className="flex items-baseline justify-between gap-4 border-b-2 border-black pb-4">
-              <span className="text-sm font-bold uppercase tracking-[0.12em] text-black">{siteConfig.name}</span>
-              <span className="text-xs font-medium text-neutral-500">{dict.loyalty.eyebrow}</span>
-            </div>
-            <div className="mt-7 grid grid-cols-6 gap-2 sm:gap-3" aria-hidden="true">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className={`flex aspect-square items-center justify-center border-2 text-sm font-bold sm:text-base ${
-                    i === 5
-                      ? "border-blue-700 bg-blue-700 text-[10px] text-white sm:text-xs"
-                      : "border-black bg-white text-black"
-                  }`}
-                >
-                  {i === 5 ? dict.loyalty.free : i + 1}
-                </div>
-              ))}
-            </div>
-            <div className="mt-5 flex items-center justify-between gap-4 text-sm text-neutral-600">
-              <span className="font-medium text-black">{dict.stats.loyaltyValue}</span>
-              <span>{dict.loyalty.paid}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* HOURS */}
-      <section id="hours" className="scroll-mt-24 border-y-2 border-black">
-        <div className="mx-auto grid max-w-7xl lg:grid-cols-2">
-          <div className="bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-            <p className="text-sm font-semibold text-blue-700">{dict.hours.eyebrow}</p>
-            <h2 className="mt-3 text-4xl font-bold tracking-[-0.035em] text-black sm:text-5xl">
-              {dict.hours.title}
-            </h2>
-            <p className="mt-4 max-w-md text-base leading-8 text-neutral-700">{dict.hours.subtitle}</p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href={`/${locale}/book`}
-                className="inline-flex min-h-13 items-center justify-center gap-2 bg-blue-700 px-6 text-sm font-semibold text-white transition-colors hover:bg-black"
-              >
-                {dict.hero.cta}
-                {arrow}
+            <p className="mt-4 text-[15px] leading-7 text-muted">{dict.loyalty.subtitle}</p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Link href={`/${locale}/login`} className="btn btn-primary">
+                {dict.loyalty.loginCta}
+                <ArrowRight size={17} />
               </Link>
-              <a
-                href={siteConfig.googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-13 items-center justify-center border-2 border-black px-6 text-sm font-semibold text-black transition-colors hover:bg-black hover:text-white"
-              >
-                {dict.contact.mapCta}
+              <a href={`/${locale}#hours`} className="btn btn-outline">
+                {dict.nav.hours}
               </a>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="bg-black px-5 py-16 text-white sm:px-8 sm:py-20 lg:px-12 lg:py-24">
-            <p className="inline-flex items-center gap-2 text-sm font-medium text-neutral-300">
-              <span className="h-2 w-2 bg-blue-500" aria-hidden="true"></span>
-              {dict.hours.openLabel}
-            </p>
-            <p className="mt-5 text-6xl font-bold leading-none tracking-[-0.05em] tabular-nums sm:text-7xl" dir="ltr">
-              {siteConfig.hours}
-            </p>
-            <dl className="mt-10 divide-y divide-white/15 border-t border-white/15 text-sm">
-              <div className="flex items-start justify-between gap-6 py-4">
-                <dt className="text-xs font-medium text-neutral-400">{dict.contact.addressLabel}</dt>
-                <dd className="text-end text-base font-medium text-white">{siteConfig.address}</dd>
+          <Reveal delay={100}>
+            <div className="relative overflow-hidden rounded-ui border border-ink/15 bg-ink p-5 text-white sm:p-7">
+              <div
+                className="pointer-events-none absolute -end-16 -top-20 h-56 w-56 rounded-full bg-accent/40 blur-3xl"
+                aria-hidden="true"
+              />
+              <div className="relative flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">
+                    {dict.loyalty.memberLabel}
+                  </p>
+                  <p className="mt-1 font-display text-2xl uppercase tracking-wide">SpeedWash</p>
+                </div>
+                <Sparkle size={26} className="text-blue-300" />
               </div>
-              <div className="flex items-start justify-between gap-6 py-4">
-                <dt className="text-xs font-medium text-neutral-400">{dict.contact.phoneLabel}</dt>
-                <dd>
-                  <a
-                    href={`tel:${siteConfig.phone}`}
-                    className="text-base font-medium text-white underline decoration-blue-500 underline-offset-4 transition-colors hover:text-blue-300"
-                    dir="ltr"
-                  >
-                    {siteConfig.phone}
-                  </a>
-                </dd>
+
+              <div className="relative mt-7 grid grid-cols-6 gap-1.5 sm:gap-2.5">
+                {Array.from({ length: 6 }).map((_, i) => {
+                  const sixth = i === 5;
+                  return (
+                    <div
+                      key={i}
+                      className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-ui border text-sm font-bold ${
+                        sixth
+                          ? "border-accent bg-accent text-white"
+                          : "border-white/20 bg-white/[0.04] text-white/85"
+                      }`}
+                    >
+                      {sixth ? (
+                        <>
+                          <Sparkle size={16} />
+                          <span className="text-[8px] font-bold uppercase leading-none tracking-wide sm:text-[10px]">
+                            {dict.loyalty.free}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="tnum">{i + 1}</span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-              <div className="flex items-start justify-between gap-6 py-4">
-                <dt className="text-xs font-medium text-neutral-400">{dict.loyalty.eyebrow}</dt>
-                <dd className="text-base font-medium text-white">{dict.stats.loyaltyValue}</dd>
+
+              <div className="relative mt-5 flex items-center justify-between gap-4 text-xs text-white/60">
+                <span>{dict.loyalty.stepFive}</span>
+                <span className="font-semibold text-white">{dict.loyalty.stepSix}</span>
               </div>
-            </dl>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* CONTACT */}
-      <section id="contact" className="scroll-mt-24 bg-blue-700 text-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <p className="text-sm font-semibold text-blue-100">{dict.contact.eyebrow}</p>
-            <h2 className="mt-3 text-4xl font-bold tracking-[-0.035em] sm:text-5xl">
-              {dict.contact.title}
+      {/* BEFORE / AFTER */}
+      <section id="result" className="scroll-mt-20 border-t border-line bg-paper">
+        <div className="shell section-pad grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-14">
+          <Reveal>
+            <p className="eyebrow text-accent">{dict.beforeAfter.eyebrow}</p>
+            <h2 className="mt-4 font-display text-4xl uppercase leading-[0.98] text-ink sm:text-5xl">
+              {dict.beforeAfter.title}
             </h2>
-            <a
-              href={`tel:${siteConfig.phone}`}
-              dir="ltr"
-              className="mt-5 inline-block text-3xl font-bold tracking-tight tabular-nums underline decoration-white/40 underline-offset-8 transition-colors hover:text-blue-100 sm:text-5xl"
-            >
-              {siteConfig.phone}
-            </a>
-            <p className="mt-4 text-base text-blue-100">{siteConfig.address}</p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-            <Link
-              href={`/${locale}/book`}
-              className="inline-flex min-h-13 items-center justify-center gap-2 bg-white px-7 text-sm font-semibold text-blue-700 transition-colors hover:bg-black hover:text-white"
-            >
-              {dict.hero.cta}
-              {arrow}
-            </Link>
-            <a
-              href={siteConfig.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-13 items-center justify-center border-2 border-white px-7 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-blue-700"
-            >
-              {dict.contact.mapCta}
-            </a>
+            <p className="mt-4 max-w-md text-[15px] leading-7 text-muted">{dict.beforeAfter.subtitle}</p>
+          </Reveal>
+          <Reveal delay={100}>
+            <BeforeAfter
+              labels={dict.beforeAfter}
+              beforeImage={siteConfig.media.beforeAfter.before}
+              afterImage={siteConfig.media.beforeAfter.after}
+            />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* HOURS & CONTACT */}
+      <section id="hours" className="scroll-mt-20 border-t border-line bg-white">
+        <div className="shell section-pad">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
+            <Reveal>
+              <p className="eyebrow text-accent">{dict.hours.eyebrow}</p>
+              <h2 className="mt-4 font-display text-4xl uppercase leading-[0.98] text-ink sm:text-5xl">
+                {dict.hours.title}
+              </h2>
+              <p className="mt-4 max-w-md text-[15px] leading-7 text-muted">{dict.hours.subtitle}</p>
+
+              <HoursPanel
+                className="mt-7"
+                labels={{
+                  ...statusLabels,
+                  todayLabel: dict.hours.todayLabel,
+                  closedDay: dict.hours.closedDay,
+                }}
+              />
+            </Reveal>
+
+            <Reveal delay={100} id="contact" className="scroll-mt-20">
+              <p className="eyebrow text-accent">{dict.contact.eyebrow}</p>
+              <h2 className="mt-4 font-display text-4xl uppercase leading-[0.98] text-ink sm:text-5xl">
+                {dict.contact.title}
+              </h2>
+              <p className="mt-4 max-w-md text-[15px] leading-7 text-muted">{dict.contact.subtitle}</p>
+
+              <div className="mt-7 overflow-hidden rounded-ui border border-line bg-paper">
+                <iframe
+                  title={dict.contact.mapTitle}
+                  src={siteConfig.mapEmbedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="h-56 w-full border-0 sm:h-64"
+                />
+              </div>
+
+              <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
+                <div className="flex items-start justify-between gap-6 py-4">
+                  <dt className="inline-flex items-center gap-2 text-muted">
+                    <MapPin size={16} className="text-accent" />
+                    {dict.contact.addressLabel}
+                  </dt>
+                  <dd className="text-end font-semibold text-ink">{siteConfig.address}</dd>
+                </div>
+                <div className="flex items-start justify-between gap-6 py-4">
+                  <dt className="inline-flex items-center gap-2 text-muted">
+                    <Phone size={16} className="text-accent" />
+                    {dict.contact.phoneLabel}
+                  </dt>
+                  <dd>
+                    <a
+                      href={`tel:${siteConfig.phone}`}
+                      dir="ltr"
+                      className="font-semibold text-ink underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent"
+                    >
+                      +216 26 337 185
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a
+                  href={siteConfig.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-dark"
+                >
+                  <MapPin size={17} />
+                  {dict.contact.mapCta}
+                </a>
+                <a href={`tel:${siteConfig.phone}`} className="btn btn-outline">
+                  <Phone size={17} />
+                  {dict.contact.callCta}
+                </a>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                >
+                  <WhatsApp size={17} />
+                  {dict.contact.whatsappCta}
+                </a>
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>

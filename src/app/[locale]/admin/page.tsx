@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { hasLocale } from "@/lib/i18n/dictionaries";
+import { hasLocale, getDictionary } from "@/lib/i18n/dictionaries";
 import { requireRole } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AdminNav } from "@/components/admin-nav";
+import { ArrowRight } from "@/components/icons";
 
 function dayRange() {
   const now = new Date();
@@ -14,8 +15,19 @@ function dayRange() {
   return { start, end };
 }
 
+const statusStyles: Record<string, string> = {
+  pending: "border-amber-600/25 bg-amber-50 text-amber-800",
+  confirmed: "border-accent/25 bg-accent-soft text-accent",
+  in_progress: "border-accent/25 bg-accent-soft text-accent",
+  done: "border-emerald-700/20 bg-emerald-50 text-emerald-800",
+  cancelled: "border-ink/15 bg-paper text-muted",
+  no_show: "border-red-700/20 bg-red-50 text-red-800",
+};
+
 async function AdminHomeContent({ locale }: { locale: "fr" | "ar" }) {
   const { profile } = await requireRole(locale, ["admin"]);
+  const dict = await getDictionary(locale);
+  const a = dict.admin;
   const admin = createAdminClient();
   const { start, end } = dayRange();
   const since = new Date();
@@ -46,86 +58,156 @@ async function AdminHomeContent({ locale }: { locale: "fr" | "ar" }) {
   const priceById = new Map((services ?? []).map((s) => [s.id, Number(s.price_tnd)]));
   const revenue = valid.filter((w) => !w.is_free).reduce((sum, w) => sum + (priceById.get(w.service_id) ?? 0), 0);
 
-  const t = {
-    title: locale === "ar" ? "لوحة الإدارة" : "Espace admin",
-    hello: locale === "ar" ? "مرحبا" : "Bonjour",
-    customers: locale === "ar" ? "العملاء" : "Clients",
-    today: locale === "ar" ? "حجوزات اليوم" : "Réservations aujourd'hui",
-    pending: locale === "ar" ? "قيد الانتظار" : "En attente",
-    washes: locale === "ar" ? "غسلات (30 يوم)" : "Lavages (30j)",
-    revenue: locale === "ar" ? "الإيرادات (30 يوم)" : "Revenus (30j)",
-    todayList: locale === "ar" ? "حجوزات اليوم" : "Réservations du jour",
-    none: locale === "ar" ? "لا توجد حجوزات اليوم." : "Aucune réservation aujourd'hui.",
-    recentCustomers: locale === "ar" ? "آخر العملاء" : "Derniers clients",
-    phone: locale === "ar" ? "الهاتف" : "Téléphone",
-    status: locale === "ar" ? "الحالة" : "Statut",
-    time: locale === "ar" ? "الوقت" : "Heure",
-    service: locale === "ar" ? "الخدمة" : "Service",
-    manage: locale === "ar" ? "إدارة الخدمات والإعدادات" : "Gérer services, horaires & staff",
-    openStaff: locale === "ar" ? "فتح مساحة الموظفين" : "Ouvrir l'espace staff",
-  };
+  const stats = [
+    { label: a.customers, value: String(customersCount ?? 0) },
+    { label: a.todayBookings, value: String((todayBookings ?? []).length) },
+    { label: a.pending, value: String(pendingBookings?.length ?? 0) },
+    { label: a.washes30, value: String(valid.length) },
+    { label: a.revenue30, value: `${revenue.toFixed(0)} ${dict.services.currency}` },
+  ];
+
+  const statusLabel = (status: string) =>
+    status === "pending"
+      ? dict.booking.statusPending
+      : status === "confirmed"
+        ? dict.booking.statusConfirmed
+        : status === "in_progress"
+          ? dict.booking.statusInProgress
+          : status === "done"
+            ? dict.booking.statusDone
+            : status === "cancelled"
+              ? dict.booking.statusCancelled
+              : status === "no_show"
+                ? dict.booking.statusNoShow
+                : status;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-700">SpeedWash</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-black">{t.title}</h1>
-      <p className="mt-2 text-sm text-neutral-700">{t.hello} {profile?.full_name || profile?.phone || ""}</p>
-      <AdminNav locale={locale} active="home" />
+    <div className="bg-paper pb-16">
+      <section className="on-dark relative overflow-hidden bg-ink text-white">
+        <div className="pointer-events-none absolute -end-24 -top-28 h-72 w-72 rounded-full bg-accent/35 blur-3xl" aria-hidden="true" />
+        <div className="shell relative py-8 sm:py-10">
+          <p className="eyebrow text-blue-300">{a.eyebrow}</p>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="font-display text-4xl uppercase leading-none sm:text-5xl">{a.overviewTitle}</h1>
+              <p className="mt-2 text-sm text-white/60">{a.hello} <bdi>{profile?.full_name || profile?.phone || ""}</bdi></p>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Link href={`/${locale}/admin/dashboard`} className="btn btn-primary btn-sm !min-h-11">
+                {a.manage}
+                <ArrowRight size={16} />
+              </Link>
+              <Link href={`/${locale}/admin/staff`} className="btn btn-outline-light btn-sm !min-h-11">
+                {a.openStaff}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">{t.customers}</div><div className="mt-2 text-2xl font-semibold text-black">{customersCount ?? 0}</div></div>
-        <div className="border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">{t.today}</div><div className="mt-2 text-2xl font-semibold text-black">{(todayBookings ?? []).length}</div></div>
-        <div className="border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">{t.pending}</div><div className="mt-2 text-2xl font-semibold text-black">{pendingBookings?.length ?? 0}</div></div>
-        <div className="border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">{t.washes}</div><div className="mt-2 text-2xl font-semibold text-black">{valid.length}</div></div>
-        <div className="border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">{t.revenue}</div><div className="mt-2 text-2xl font-semibold text-black">{revenue.toFixed(2)} TND</div></div>
-      </div>
+      <div className="shell relative z-10 -mt-5">
+        <div className="rounded-ui border border-line bg-white p-2 shadow-[0_12px_34px_-24px_rgba(10,10,11,0.35)]">
+          <AdminNav locale={locale} active="home" />
+        </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
-        <Link href={`/${locale}/admin/dashboard`} className="inline-flex min-h-11 items-center justify-center bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800">{t.manage}</Link>
-        <Link href={`/${locale}/admin/staff`} className="inline-flex min-h-11 items-center justify-center border border-black/20 bg-white px-5 py-3 text-sm font-semibold text-black hover:border-blue-700 hover:text-blue-700">{t.openStaff}</Link>
-      </div>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {stats.map((s) => (
+            <div key={s.label} className="rounded-ui border border-line bg-white p-4 sm:p-5">
+              <p className="text-xs font-semibold text-muted">{s.label}</p>
+              <p className="mt-2 text-2xl font-extrabold tabular-nums tracking-tight text-ink">{s.value}</p>
+            </div>
+          ))}
+        </div>
 
-      <div className="mt-8 border border-black/15 bg-white p-6">
-        <h2 className="text-sm font-semibold text-black">{t.todayList}</h2>
-        {(todayBookings ?? []).length === 0 ? (
-          <p className="mt-4 text-sm text-neutral-600">{t.none}</p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm" dir="ltr">
-              <thead className="text-xs uppercase tracking-wide text-neutral-500">
-                <tr><th className="py-2 pr-4">{t.time}</th><th className="py-2 pr-4">{t.customers}</th><th className="py-2 pr-4">{t.service}</th><th className="py-2">{t.status}</th></tr>
-              </thead>
-              <tbody>
+        <section className="mt-6 rounded-ui border border-line bg-white p-5 sm:p-7">
+          <h2 className="text-xl font-bold tracking-[-0.02em] text-ink">{a.todayList}</h2>
+          {(todayBookings ?? []).length === 0 ? (
+            <div className="mt-4 rounded-ui border border-dashed border-ink/20 bg-paper px-4 py-6 text-center text-sm text-muted">
+              {a.noToday}
+            </div>
+          ) : (
+            <>
+              {/* desktop table */}
+              <div className="mt-4 hidden overflow-x-auto md:block">
+                <table className="w-full text-start text-sm">
+                  <thead className="text-[11px] uppercase tracking-[0.1em] text-muted">
+                    <tr className="border-b border-line">
+                      <th className="py-2.5 pe-4 text-start font-semibold">{a.time}</th>
+                      <th className="py-2.5 pe-4 text-start font-semibold">{a.customers}</th>
+                      <th className="py-2.5 pe-4 text-start font-semibold">{a.service}</th>
+                      <th className="py-2.5 text-start font-semibold">{a.status}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(todayBookings ?? []).map((b) => {
+                      const svc = Array.isArray(b.services) ? b.services[0] : b.services;
+                      const cust = Array.isArray(b.profiles) ? b.profiles[0] : b.profiles;
+                      const s = svc as { name_fr?: string; name_ar?: string } | null;
+                      const c = cust as { full_name?: string; phone?: string } | null;
+                      return (
+                        <tr key={b.id} className="border-b border-line last:border-b-0">
+                          <td className="py-3.5 pe-4 font-semibold text-ink tnum" dir="ltr">
+                            {new Date(b.starts_at).toLocaleTimeString("fr-TN", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Tunis" })}
+                          </td>
+                          <td className="py-3.5 pe-4 text-ink">
+                            {c?.full_name || c?.phone || "—"}
+                            <div className="text-xs text-muted" dir="ltr">{c?.phone}</div>
+                          </td>
+                          <td className="py-3.5 pe-4 text-ink">{locale === "ar" ? s?.name_ar : s?.name_fr}</td>
+                          <td className="py-3.5">
+                            <span className={`rounded-[3px] border px-2 py-0.5 text-[11px] font-bold ${statusStyles[b.status] ?? "border-ink/15 bg-paper text-muted"}`}>
+                              {statusLabel(b.status)}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {/* mobile cards */}
+              <ul className="mt-4 space-y-3 md:hidden">
                 {(todayBookings ?? []).map((b) => {
                   const svc = Array.isArray(b.services) ? b.services[0] : b.services;
                   const cust = Array.isArray(b.profiles) ? b.profiles[0] : b.profiles;
                   const s = svc as { name_fr?: string; name_ar?: string } | null;
                   const c = cust as { full_name?: string; phone?: string } | null;
                   return (
-                    <tr key={b.id} className="border-t border-black/10">
-                      <td className="py-3 pr-4 text-black">{new Date(b.starts_at).toLocaleTimeString("fr-TN", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Tunis" })}</td>
-                      <td className="py-3 pr-4 text-black">{c?.full_name || c?.phone || "—"}<div className="text-xs text-neutral-500">{c?.phone}</div></td>
-                      <td className="py-3 pr-4 text-black">{locale === "ar" ? s?.name_ar : s?.name_fr}</td>
-                      <td className="py-3"><span className="border border-black/20 px-2 py-0.5 text-xs">{b.status}</span></td>
-                    </tr>
+                    <li key={b.id} className="rounded-ui border border-line bg-paper p-4 text-sm">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-bold text-ink tnum" dir="ltr">
+                          {new Date(b.starts_at).toLocaleTimeString("fr-TN", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Tunis" })}
+                        </span>
+                        <span className={`rounded-[3px] border px-2 py-0.5 text-[11px] font-bold ${statusStyles[b.status] ?? "border-ink/15 bg-white text-muted"}`}>
+                          {statusLabel(b.status)}
+                        </span>
+                      </div>
+                      <p className="mt-2 font-semibold text-ink">{c?.full_name || c?.phone || "—"}</p>
+                      <p className="text-xs text-muted">{locale === "ar" ? s?.name_ar : s?.name_fr}</p>
+                    </li>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              </ul>
+            </>
+          )}
+        </section>
 
-      <div className="mt-8 border border-black/15 bg-white p-6">
-        <h2 className="text-sm font-semibold text-black">{t.recentCustomers}</h2>
-        <ul className="mt-4 divide-y divide-black/10">
-          {(profiles ?? []).map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-4 py-3 text-sm">
-              <span className="text-black">{p.full_name || "—"} <span className="text-neutral-500" dir="ltr">{p.phone ?? ""}</span></span>
-              <span className="text-xs text-neutral-600">{p.role}</span>
-            </li>
-          ))}
-        </ul>
+        <section className="mt-6 rounded-ui border border-line bg-white p-5 sm:p-7">
+          <h2 className="text-xl font-bold tracking-[-0.02em] text-ink">{a.recentCustomers}</h2>
+          <ul className="mt-4 divide-y divide-line">
+            {(profiles ?? []).map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5 text-sm">
+                <span className="font-semibold text-ink">
+                  {p.full_name || "—"}{" "}
+                  <span className="ms-1 font-normal text-muted" dir="ltr">{p.phone ?? ""}</span>
+                </span>
+                <span className="rounded-[3px] border border-ink/15 bg-paper px-2 py-0.5 text-[11px] font-bold capitalize text-muted">
+                  {p.role}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );
@@ -135,7 +217,14 @@ export default async function AdminHomePage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
   return (
-    <Suspense fallback={<div className="mx-auto max-w-5xl px-4 py-10 text-sm text-neutral-600">...</div>}>
+    <Suspense
+      fallback={
+        <div className="shell py-12">
+          <div className="h-32 animate-pulse rounded-ui bg-ink/10" />
+          <div className="mt-6 h-64 animate-pulse rounded-ui bg-ink/5" />
+        </div>
+      }
+    >
       <AdminHomeContent locale={locale} />
     </Suspense>
   );

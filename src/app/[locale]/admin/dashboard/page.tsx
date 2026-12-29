@@ -1,17 +1,29 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { hasLocale } from "@/lib/i18n/dictionaries";
+import { hasLocale, getDictionary } from "@/lib/i18n/dictionaries";
 import { requireRole } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { updateServiceAction, updateSettingsAction, setStaffRoleAction, resendSmsAction } from "./actions";
+import { resendSmsAction } from "./actions";
 import { AdminNav } from "@/components/admin-nav";
+import { ServiceForm, SettingsForm, StaffRoleForm } from "./admin-forms";
+
+const smsStyles: Record<string, string> = {
+  sent: "border-emerald-700/20 bg-emerald-50 text-emerald-800",
+  delivered: "border-emerald-700/20 bg-emerald-50 text-emerald-800",
+  failed: "border-red-700/20 bg-red-50 text-red-800",
+  pending: "border-amber-600/25 bg-amber-50 text-amber-800",
+  queued: "border-amber-600/25 bg-amber-50 text-amber-800",
+};
 
 async function DashboardContent({ locale }: { locale: "fr" | "ar" }) {
   await requireRole(locale, ["admin"]);
+  const dict = await getDictionary(locale);
+  const a = dict.admin;
   const admin = createAdminClient();
 
-  const since = new Date(); since.setDate(since.getDate() - 30);
+  const since = new Date();
+  since.setDate(since.getDate() - 30);
   const [
     { data: services },
     { data: settings },
@@ -39,89 +51,161 @@ async function DashboardContent({ locale }: { locale: "fr" | "ar" }) {
   const customerWashCounts = new Map<string, number>();
   for (const w of validWashes) customerWashCounts.set(w.customer_id, (customerWashCounts.get(w.customer_id) ?? 0) + 1);
   const returning = Array.from(customerWashCounts.values()).filter((n) => n > 1).length;
+  const dayRows = Array.from(washesByDay.entries()).sort((x, y) => x[0].localeCompare(y[0])).slice(-14);
+  const maxDay = Math.max(1, ...dayRows.map(([, n]) => n));
+  const opening = settings?.opening_hours as Record<string, { open: string; close: string } | null> | null;
+
+  const stats = [
+    { label: a.washes30, value: String(validWashes.length) },
+    { label: a.revenue30, value: `${revenue.toFixed(0)} ${dict.services.currency}` },
+    { label: a.freeWashes30, value: String(freeWashes) },
+    { label: a.returning30, value: String(returning) },
+  ];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-neutral-600">SpeedWash</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-black">Admin dashboard</h1>
-      <AdminNav locale={locale} active="dashboard" />
+    <div className="bg-paper pb-16">
+      <section className="on-dark relative overflow-hidden bg-ink text-white">
+        <div className="pointer-events-none absolute -end-24 -top-28 h-72 w-72 rounded-full bg-accent/35 blur-3xl" aria-hidden="true" />
+        <div className="shell relative py-8 sm:py-10">
+          <p className="eyebrow text-blue-300">SpeedWash · {a.eyebrow}</p>
+          <h1 className="mt-3 font-display text-4xl uppercase leading-none sm:text-5xl">{a.dashboardTitle}</h1>
+        </div>
+      </section>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-none border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">Washes (30d)</div><div className="mt-2 text-2xl font-semibold">{validWashes.length}</div></div>
-        <div className="rounded-none border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">Revenue (30d)</div><div className="mt-2 text-2xl font-semibold">{revenue.toFixed(2)} TND</div></div>
-        <div className="rounded-none border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">Free washes (30d)</div><div className="mt-2 text-2xl font-semibold">{freeWashes}</div></div>
-        <div className="rounded-none border border-black/15 bg-white p-5"><div className="text-xs text-neutral-600">Returning customers (30d)</div><div className="mt-2 text-2xl font-semibold">{returning}</div></div>
-      </div>
+      <div className="shell relative z-10 -mt-5">
+        <div className="rounded-ui border border-line bg-white p-2 shadow-[0_12px_34px_-24px_rgba(10,10,11,0.35)]">
+          <AdminNav locale={locale} active="dashboard" />
+        </div>
 
-      <div className="mt-8 rounded-none border border-black/15 bg-white p-6">
-        <div className="flex items-center justify-between gap-4"><h2 className="text-sm font-semibold text-black">Washes per day (30d)</h2><Link className="text-sm font-semibold text-black underline" href={`/${locale}/admin/dashboard/export`}>Export CSV</Link></div>
-        <ul className="mt-4 space-y-1 text-sm text-black">
-          {Array.from(washesByDay.entries()).sort((a,b)=>a[0].localeCompare(b[0])).slice(-14).map(([day, n]) => (
-            <li key={day} className="flex justify-between"><span dir="ltr">{day}</span><span>{n}</span></li>
-          ))}
-          {washesByDay.size === 0 ? <li className="text-neutral-600">—</li> : null}
-        </ul>
-      </div>
-
-      <div className="mt-8 rounded-none border border-black/15 bg-white p-6">
-        <h2 className="text-sm font-semibold text-black">Services & prices</h2>
-        <div className="mt-4 space-y-3">
-          {(services ?? []).map((s) => (
-            <form key={s.id} action={async (fd) => { "use server"; await updateServiceAction({ok:false,message:""}, fd); }} className="grid gap-2 rounded-none border border-black/15 p-4 sm:grid-cols-5">
-              <input type="hidden" name="locale" value={locale} />
-              <input type="hidden" name="id" value={s.id} />
-              <div className="sm:col-span-2 text-sm font-medium text-black">{locale === "ar" ? s.name_ar : s.name_fr}</div>
-              <input name="price_tnd" defaultValue={String(s.price_tnd)} className="rounded-none border border-black/20 px-3 py-2 text-sm" />
-              <input name="duration_min" defaultValue={String(s.duration_min)} className="rounded-none border border-black/20 px-3 py-2 text-sm" />
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={s.active} /> Active</label>
-              <button className="sm:col-span-5 inline-flex min-h-10 items-center justify-center rounded-none bg-black px-4 py-2 text-sm font-semibold text-white">Save</button>
-            </form>
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label} className="rounded-ui border border-line bg-white p-5">
+              <p className="text-xs font-semibold text-muted">{s.label}</p>
+              <p className="mt-2 text-2xl font-extrabold tabular-nums tracking-tight text-ink">{s.value}</p>
+            </div>
           ))}
         </div>
-      </div>
 
-      <div className="mt-8 rounded-none border border-black/15 bg-white p-6">
-        <h2 className="text-sm font-semibold text-black">Hours / closed days / bays</h2>
-        <form action={async (fd) => { "use server"; await updateSettingsAction({ok:false,message:""}, fd); }} className="mt-4 grid gap-3 sm:grid-cols-2">
-          <input type="hidden" name="locale" value={locale} />
-          <label className="text-sm">Open<input name="open" defaultValue={(settings?.opening_hours as Record<string,{open:string} | null>)?.monday?.open ?? "08:00"} className="mt-1 w-full rounded-none border border-black/20 px-3 py-2" /></label>
-          <label className="text-sm">Close<input name="close" defaultValue={(settings?.opening_hours as Record<string,{close:string} | null>)?.monday?.close ?? "18:00"} className="mt-1 w-full rounded-none border border-black/20 px-3 py-2" /></label>
-          <label className="text-sm">Closed days (comma)<input name="closed_days" defaultValue={(settings?.closed_days ?? []).join(",")} className="mt-1 w-full rounded-none border border-black/20 px-3 py-2" /></label>
-          <label className="text-sm">Wash bays<input name="wash_bays" type="number" min={1} defaultValue={String(settings?.wash_bays ?? 1)} className="mt-1 w-full rounded-none border border-black/20 px-3 py-2" /></label>
-          <button className="sm:col-span-2 inline-flex min-h-10 items-center justify-center rounded-none bg-black px-4 py-2 text-sm font-semibold text-white">Save settings</button>
-        </form>
-      </div>
+        <section className="mt-6 rounded-ui border border-line bg-white p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-bold tracking-[-0.02em] text-ink">{a.washesChart}</h2>
+            <Link
+              href={`/${locale}/admin/dashboard/export`}
+              className="btn btn-outline btn-sm !min-h-9"
+            >
+              {a.exportCsv}
+            </Link>
+          </div>
+          {dayRows.length === 0 ? (
+            <p className="mt-4 rounded-ui border border-dashed border-ink/20 bg-paper px-4 py-6 text-center text-sm text-muted">—</p>
+          ) : (
+            <ul className="mt-5 space-y-2.5 text-sm">
+              {dayRows.map(([day, n]) => (
+                <li key={day} className="flex items-center gap-3">
+                  <span className="w-24 shrink-0 text-xs font-medium text-muted tnum" dir="ltr">{day}</span>
+                  <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-paper">
+                    <span
+                      className="block h-full rounded-full bg-accent"
+                      style={{ width: `${Math.max(6, (n / maxDay) * 100)}%` }}
+                    />
+                  </span>
+                  <span className="w-7 shrink-0 text-end text-xs font-bold text-ink tnum">{n}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <div className="mt-8 rounded-none border border-black/15 bg-white p-6">
-        <h2 className="text-sm font-semibold text-black">Staff</h2>
-        <ul className="mt-4 space-y-2 text-sm">
-          {(staff ?? []).map((p) => <li key={p.id} className="flex justify-between rounded-none bg-white px-4 py-3"><span>{p.full_name || p.phone}</span><span className="text-neutral-600" dir="ltr">{p.phone} · {p.role}</span></li>)}
-          {(staff ?? []).length === 0 ? <li className="text-neutral-600">—</li> : null}
-        </ul>
-        <form action={async (fd) => { "use server"; await setStaffRoleAction({ok:false,message:""}, fd); }} className="mt-4 grid gap-3 sm:grid-cols-3">
-          <input type="hidden" name="locale" value={locale} />
-          <input name="phone" placeholder="+216XXXXXXXX" className="rounded-none border border-black/20 px-3 py-2 text-sm" dir="ltr" />
-          <select name="role" className="rounded-none border border-black/20 px-3 py-2 text-sm"><option value="staff">staff</option><option value="admin">admin</option><option value="customer">customer</option></select>
-          <button className="inline-flex min-h-10 items-center justify-center rounded-none bg-black px-4 py-2 text-sm font-semibold text-white">Set role</button>
-        </form>
-      </div>
+        <section className="mt-6 rounded-ui border border-line bg-white p-5 sm:p-7">
+          <h2 className="text-lg font-bold tracking-[-0.02em] text-ink">{a.servicesPrices}</h2>
+          <div className="mt-4 space-y-3">
+            {(services ?? []).map((s) => (
+              <ServiceForm
+                key={s.id}
+                locale={locale}
+                service={{
+                  id: s.id,
+                  name: locale === "ar" ? s.name_ar : s.name_fr,
+                  price_tnd: Number(s.price_tnd),
+                  duration_min: Number(s.duration_min),
+                  active: Boolean(s.active),
+                }}
+                labels={{ price: a.price, duration: a.duration, active: a.active, save: a.save }}
+              />
+            ))}
+          </div>
+        </section>
 
-      <div className="mt-8 rounded-none border border-black/15 bg-white p-6">
-        <h2 className="text-sm font-semibold text-black">SMS log</h2>
-        <ul className="mt-4 space-y-2">
-          {(sms ?? []).map((m) => (
-            <li key={m.id} className="rounded-none border border-black/15 px-4 py-3 text-sm">
-              <div className="flex items-center justify-between gap-3"><span className="font-medium">{m.type}</span><span className={`text-xs ${m.status === 'failed' ? 'text-blue-700' : m.status === 'sent' || m.status === 'delivered' ? 'text-blue-700' : 'text-neutral-600'}`}>{m.status}</span></div>
-              <div className="mt-1 text-xs text-neutral-600" dir="ltr">{m.created_at} · attempts {m.attempts}</div>
-              <div className="mt-2 text-black">{m.body}</div>
-              {m.error ? <div className="mt-1 text-xs text-blue-700">{m.error}</div> : null}
-              {m.status === 'failed' ? (
-                <form action={resendSmsAction} className="mt-2"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={m.id} /><button className="text-xs font-semibold text-black underline">Resend</button></form>
-              ) : null}
-            </li>
-          ))}
-          {(sms ?? []).length === 0 ? <li className="text-sm text-neutral-600">—</li> : null}
-        </ul>
+        <section className="mt-6 rounded-ui border border-line bg-white p-5 sm:p-7">
+          <h2 className="text-lg font-bold tracking-[-0.02em] text-ink">{a.hoursSettings}</h2>
+          <SettingsForm
+            locale={locale}
+            defaults={{
+              open: opening?.monday?.open ?? "08:00",
+              close: opening?.monday?.close ?? "18:00",
+              closedDays: (settings?.closed_days ?? []).join(","),
+              washBays: String(settings?.wash_bays ?? 1),
+            }}
+            labels={{
+              open: a.open,
+              close: a.close,
+              closedDays: a.closedDays,
+              washBays: a.washBays,
+              save: a.saveSettings,
+            }}
+          />
+        </section>
+
+        <section className="mt-6 rounded-ui border border-line bg-white p-5 sm:p-7">
+          <h2 className="text-lg font-bold tracking-[-0.02em] text-ink">{a.staff}</h2>
+          {(staff ?? []).length === 0 ? (
+            <p className="mt-4 text-sm text-muted">—</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-line">
+              {(staff ?? []).map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5 text-sm">
+                  <span className="font-semibold text-ink">{p.full_name || p.phone}</span>
+                  <span className="text-xs text-muted" dir="ltr">{p.phone} · {p.role}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <StaffRoleForm locale={locale} labels={{ phone: a.rolePhone, setRole: a.setRole }} />
+        </section>
+
+        <section className="mt-6 rounded-ui border border-line bg-white p-5 sm:p-7">
+          <h2 className="text-lg font-bold tracking-[-0.02em] text-ink">{a.smsLog}</h2>
+          {(sms ?? []).length === 0 ? (
+            <p className="mt-4 rounded-ui border border-dashed border-ink/20 bg-paper px-4 py-6 text-center text-sm text-muted">—</p>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {(sms ?? []).map((m) => (
+                <li key={m.id} className="rounded-ui border border-line bg-paper p-4 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-ink">{m.type}</span>
+                    <span className={`rounded-[3px] border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${smsStyles[m.status] ?? "border-ink/15 bg-white text-muted"}`}>
+                      {m.status}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 text-xs text-muted tnum" dir="ltr">
+                    {m.created_at} · {m.attempts} {a.attempts}
+                  </div>
+                  <p className="mt-2.5 leading-6 text-ink">{m.body}</p>
+                  {m.error ? <p className="mt-1.5 text-xs font-medium text-red-700" dir="ltr">{m.error}</p> : null}
+                  {m.status === "failed" ? (
+                    <form action={resendSmsAction} className="mt-3">
+                      <input type="hidden" name="locale" value={locale} />
+                      <input type="hidden" name="id" value={m.id} />
+                      <button type="submit" className="btn btn-outline btn-sm !min-h-9">
+                        {a.resend}
+                      </button>
+                    </form>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </div>
   );
@@ -131,7 +215,14 @@ export default async function AdminDashboardPage({ params }: { params: Promise<{
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
   return (
-    <Suspense fallback={<div className="mx-auto max-w-5xl px-4 py-10 text-sm text-neutral-600">...</div>}>
+    <Suspense
+      fallback={
+        <div className="shell py-12">
+          <div className="h-32 animate-pulse rounded-ui bg-ink/10" />
+          <div className="mt-6 h-64 animate-pulse rounded-ui bg-ink/5" />
+        </div>
+      }
+    >
       <DashboardContent locale={locale} />
     </Suspense>
   );
